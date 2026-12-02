@@ -1,25 +1,8 @@
-/* =====================================================
-   🔴 إعدادات الاتصال السحابي — Firebase
-   =====================================================
-   الصق هنا الكائن firebaseConfig الذي تنسخه من:
-   Firebase Console ← Project settings ⚙ ← General ← Your apps
-   ثم احفظ الملف — ويتصل البرنامج بالسحابة تلقائياً.
-
-   مثال على الشكل:
-   const FIREBASE_CONFIG = {
-     apiKey: "AIzaSy................",
-     authDomain: "my-project.firebaseapp.com",
-     projectId: "my-project",
-     storageBucket: "my-project.appspot.com",
-     messagingSenderId: "123456789",
-     appId: "1:123456789:web:abc123"
-   };
-   ===================================================== */
-const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  storageBucket: "",
-  messagingSenderId: "",
-  appId: ""
+const firebaseConfig = {
+  apiKey: "AIzaSyB6phsL2iDi-GoZkaMUQKx-MQmMC37SwCU",
+  authDomain: "sindbad-27047.firebaseapp.com",
+  projectId: "sindbad-27047",
+  storageBucket: "sindbad-27047.firebasestorage.app",
+  messagingSenderId: "338814155340",
+  appId: "1:338814155340:web:265441a6e4f50f4d3592e9"
 };
