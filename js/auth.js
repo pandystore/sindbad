@@ -130,10 +130,10 @@ function doPartnerLogin(f){
 /* ==================================================
    صلاحيات الشركاء
    ================================================== */
-const PVT={dash:'الداشبورد',games:'تحليل الألعاب',days:'الأيام والمواسم',cmp:'مقارنة الشهور',partners:'حسابي',cash:'الخزينة',sales:'المبيعات',expenses:'المصروفات'};
+const PVT={dash:'الداشبورد',games:'تحليل الألعاب والمجموعات',days:'الأيام والمواسم',cmp:'مقارنة الشهور',partners:'حسابي',cash:'الخزينة',sales:'المبيعات',expenses:'المصروفات'};
 const PVS={
  dash:{kpis:'إجماليات (مبيعات / مصروفات / مرتبات / صافي)',mine:'صافي أرباحي',shares:'أرباح كل الشركاء',flow:'خريطة تدفق الأموال',src:'مصدر المبيعات ومن المبيعات إلى الصافي',trend:'اتجاه المبيعات والصافي وأرباح الشركاء',cats:'المصروفات حسب البند',dist:'جدول توزيع الأرباح',groups:'ملخص المجموعات'},
- games:{kpi:'مؤشرات المبيعات',gal:'الألعاب بالصور',rank:'ترتيب الألعاب',tree:'حصة كل لعبة',ret:'المبيعات والمرتجعات',pareto:'تحليل 80/20',heat:'الأداء الشهري لكل لعبة',trend:'متابعة لعبة عبر الشهور',table:'الجدول التفصيلي'},
+ games:{kpi:'مؤشرات المبيعات',gal:'الأصناف بالصور',rank:'ترتيب الأصناف',tree:'حصة كل صنف',ret:'المبيعات والمرتجعات',pareto:'تحليل 80/20',heat:'الأداء الشهري لكل صنف',trend:'متابعة صنف عبر الشهور',table:'الجدول التفصيلي'},
  days:{kpi:'مؤشرات الأيام',wd:'متوسط حسب يوم الأسبوع',top:'أعلى الأيام',daily:'المبيعات اليومية',cal:'التقويم الشهري',season:'إجمالي الشهور'},
  cmp:{trend:'المبيعات والمصروفات والصافي',ptrend:'صافي أرباح الشركاء',table:'جدول المقارنة'},
  partners:{mine:'كشف حسابي',tree:'شجرة توزيع الأرباح',payments:'الدفعات والإيصالات'},
@@ -153,17 +153,17 @@ function partnerLink(i){return location.href.split('#')[0]+'#p='+i}
 /* ==================================================
    شاشات الشريك (عرض فقط + PDF) — بنفس مكونات التصميم
    ================================================== */
-function pAgg(ms){const o=new Map();ms.forEach(m=>repOf(m)?.rows?.forEach(r=>{const k=norm(r.name),x=o.get(k)||{name:r.name,sold:0,ret:0,value:0};['sold','ret','value'].forEach(f=>x[f]=r2(x[f]+r[f]));o.set(k,x)}));return[...o.values()].sort((x,y)=>y.value-x.value)}
+function pAgg(ms,g='games'){const o=new Map();ms.forEach(m=>rawGroupRows(m,g).forEach(r=>{const k=norm(r.name),x=o.get(k)||{name:r.name,sold:0,ret:0,value:0};['sold','ret','value'].forEach(f=>x[f]=r2(x[f]+r[f]));o.set(k,x)}));return[...o.values()].sort((x,y)=>y.value-x.value)}
 function pDeco(a){const tot=sumK(a,'value');return a.map(x=>{const net=r2(x.sold-x.ret);return Object.assign({},x,{net,rate:x.sold?x.ret/x.sold*100:0,price:net>0?r2(x.value/net):null,share:tot?x.value/tot*100:0,change:null})})}
-function pHeat(ms){const names=pAgg(ms).map(x=>x.name),data=[];let mx=1;
- ms.forEach((mm,i)=>names.forEach((n,j)=>{const r=repOf(mm)?.rows?.find(y=>norm(y.name)===norm(n));if(r){data.push([i,j,r.value]);mx=Math.max(mx,r.value)}}));
+function pHeat(ms,g='games'){const names=pAgg(ms,g).map(x=>x.name),data=[];let mx=1;
+ ms.forEach((mm,i)=>names.forEach((n,j)=>{const r=rawGroupRows(mm,g).find(y=>norm(y.name)===norm(n));if(r){data.push([i,j,r.value]);mx=Math.max(mx,r.value)}}));
  return chart({tooltip:{formatter:p=>esc(names[p.value[1]])+' — '+mname(ms[p.value[0]])+': '+fmt(p.value[2])},grid:{left:8,right:8,top:6,bottom:56,containLabel:true},xAxis:cAxis(ms.map(mname)),yAxis:{type:'category',inverse:true,position:'right',data:names,axisTick:{show:false},axisLine:{show:false}},
  visualMap:{min:0,max:mx,orient:'horizontal',left:'center',bottom:4,inRange:{color:['#eef2ff','#8fb2ff','#3446c8','#151c66']},formatter:short},
  series:[{type:'heatmap',data:data.map(d=>({value:d,label:{color:d[2]>mx*.45?'#fff':'#172033'}})),label:{show:true,formatter:p=>short(p.value[2]),fontWeight:700},itemStyle:{borderColor:'#fff',borderWidth:3,borderRadius:6}}]},Math.max(300,names.length*29+70))}
-function pTrend(ms,name){const f=(mm,k)=>{const r=repOf(mm)?.rows?.find(y=>norm(y.name)===norm(name));return r?r[k]:null};
+function pTrend(ms,name,g='games'){const f=(mm,k)=>{const r=rawGroupRows(mm,g).find(y=>norm(y.name)===norm(name));return r?r[k]:null};
  return chart({legend,grid:{left:8,right:8,top:44,bottom:8,containLabel:true},tooltip:{trigger:'axis'},xAxis:cAxis(ms.map(mname)),yAxis:[vAxis(),{type:'value',position:'left',splitLine:{show:false}}],series:[{name:'القيمة',type:'bar',barMaxWidth:40,data:ms.map(x=>f(x,'value')),itemStyle:{color:grad('brand'),borderRadius:7}},{name:'الكمية المباعة',type:'line',yAxisIndex:1,smooth:true,data:ms.map(x=>f(x,'sold')),symbolSize:10,itemStyle:{color:'#18a878'},lineStyle:{width:3}},{name:'المرتجعات',type:'line',yAxisIndex:1,smooth:true,data:ms.map(x=>f(x,'ret')),symbolSize:10,itemStyle:{color:'#e2465f'},lineStyle:{width:3}}]},300)}
-function pGKpis(a,ms){const sold=sumK(a,'sold'),ret=sumK(a,'ret'),sub=ms.length>1?('إجمالي '+ms.length+' شهور'):mname(ms[0]);
- return a.length?`<div class="grid g5">${gHero('قيمة مبيعات الألعاب',money(sumK(a,'value')),sub,'brand')}${gHero('الكمية المباعة',money(sold),sub,'games')}${gHero('المرتجعات',money(ret),sub,'exp')}${gHero('نسبة المرتجعات','<span class="num">'+(sold?(ret/sold*100).toFixed(1):0)+'%</span>','من الكمية المباعة','food')}${gHero('اللعبة الأولى',esc(a[0].name),money(a[0].value)+' ج','draw')}</div>`:''}
+function pGKpis(a,ms,g='games'){const sold=sumK(a,'sold'),ret=sumK(a,'ret'),sub=ms.length>1?('إجمالي '+ms.length+' شهور'):mname(ms[0]);
+ return a.length?`<div class="grid g5">${gHero('قيمة مبيعات '+G[g],money(sumK(a,'value')),sub,'brand')}${gHero('الكمية المباعة',money(sold),sub,'games')}${gHero('المرتجعات',money(ret),sub,'exp')}${gHero('نسبة المرتجعات','<span class="num">'+(sold?(ret/sold*100).toFixed(1):0)+'%</span>','من الكمية المباعة','food')}${gHero(g==='games'?'اللعبة الأولى':'الصنف الأول',esc(a[0].name),money(a[0].value)+' ج','draw')}</div>`:''}
 function PVdash(sec,ms){
  const cs=ms.map(calc),sum=f=>r2(cs.reduce((t,c)=>t+f(c),0)),m=ms.at(-1),c=calc(m);let h='';
  if(sec.kpis)h+=`<div class="grid g4">${gHero('إجمالي المبيعات',money(sum(x=>x.sales)),pLab(ms),'brand')}${gHero('مصاريف التشغيل',money(sum(x=>r2(x.op+x.v.food.op))),pLab(ms),'exp')}${gHero('المرتبات',money(sum(x=>r2(x.sal+x.v.food.sal))),pLab(ms),'food')}${gHero('صافي ربح الشركة',money(sum(x=>x.net)),pLab(ms),'draw')}</div>`;
@@ -177,18 +177,19 @@ function PVdash(sec,ms){
  if(sec.groups)h+=`<div class="grid">${card('ملخص المجموعات — '+mname(m),groupTable(c,Object.keys(G)))}</div>`;
  return h}
 function PVgames(sec,ms){
- const a=pDeco(pAgg(ms));let h='';
- if(!a.length)return card('لا توجد بيانات ألعاب','<p class="note">لا توجد مبيعات ألعاب في الشهور المحددة.</p>');
- if(sec.kpi)h+=pGKpis(a,ms);
- if(sec.gal)h+=`<div class="grid">${card('الألعاب بالصور — '+mname(ms.at(-1)),gallery(ms.at(-1),false))}</div>`;
- if(sec.rank)h+=`<div class="grid">${card('ترتيب الألعاب حسب القيمة',gRank(a))}</div>`;
- if(sec.tree)h+=`<div class="grid">${card('حصة كل لعبة من المبيعات',gTree(a,Math.max(240,a.length*31)))}</div>`;
- if(sec.ret)h+=`<div class="grid">${card('المبيعات والمرتجعات ونسبة المرتجع لكل لعبة',gReturns(a))}</div>`;
- if(sec.pareto)h+=`<div class="grid">${card('تحليل 80/20: الألعاب الأكثر تأثيراً',gPareto(a))}</div>`;
- if(sec.heat)h+=`<div class="grid">${card('خريطة حرارية: أداء كل لعبة شهرياً',pHeat(ms))}</div>`;
- if(sec.trend){const names=a.map(x=>x.name);if(!names.includes(gsel))gsel=names[0];h+=`<div class="grid">${card('متابعة لعبة عبر الشهور',`<div class="row"><label>اللعبة<select id="gsel">${names.map(x=>`<option ${x===gsel?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>`+pTrend(ms,gsel))}</div>`}
- if(sec.table)h+=`<div class="grid">${card('الجدول التفصيلي',gTable(a))}</div>`;
- return h}
+ const g=gaGroup||'games',it=gItem(g),many=g==='games'?'الألعاب':G[g],a=pDeco(pAgg(ms,g));let h='';
+ const picker=`<div class="grid"><div class="card"><h3>المجموعة</h3><div class="row" style="margin:0"><label>المجموعة<select id="gasel">${Object.keys(G).map(k=>`<option value="${k}" ${k===g?'selected':''}>${G[k]}</option>`).join('')}</select></label><span class="note">نفس تحليلات ${G.games} بالتفصيل لمجموعة «${G[g]}».</span></div></div></div>`;
+ if(!a.length)return picker+card('لا توجد بيانات '+many,'<p class="note">لا توجد مبيعات لهذه المجموعة في الشهور المحددة.</p>');
+ if(sec.kpi)h+=pGKpis(a,ms,g);
+ if(sec.gal)h+=`<div class="grid">${card(many+' بالصور — '+mname(ms.at(-1)),gallery(ms.at(-1),false,g))}</div>`;
+ if(sec.rank)h+=`<div class="grid">${card('ترتيب '+many+' حسب القيمة',gRank(a))}</div>`;
+ if(sec.tree)h+=`<div class="grid">${card('حصة كل '+it+' من المبيعات',gTree(a,Math.max(240,a.length*31)))}</div>`;
+ if(sec.ret)h+=`<div class="grid">${card('المبيعات والمرتجعات ونسبة المرتجع لكل '+it,gReturns(a))}</div>`;
+ if(sec.pareto)h+=`<div class="grid">${card('تحليل 80/20: '+many+' الأكثر تأثيراً',gPareto(a))}</div>`;
+ if(sec.heat)h+=`<div class="grid">${card('خريطة حرارية: أداء كل '+it+' شهرياً',pHeat(ms,g))}</div>`;
+ if(sec.trend){const names=a.map(x=>x.name);if(!names.includes(gsel))gsel=names[0];h+=`<div class="grid">${card('متابعة '+it+' عبر الشهور',`<div class="row"><label>${it}<select id="gsel">${names.map(x=>`<option ${x===gsel?'selected':''}>${esc(x)}</option>`).join('')}</select></label></div>`+pTrend(ms,gsel,g))}</div>`}
+ if(sec.table)h+=`<div class="grid">${card('الجدول التفصيلي',gTable(a,g))}</div>`;
+ return picker+h}
 function PVdays(sec,ms){
  const by={};S.gameDaily.filter(x=>ms.includes(x.date.slice(0,7))).forEach(x=>by[x.date]=r2((by[x.date]||0)+x.value));
  const days=Object.entries(by).sort();
