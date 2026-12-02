@@ -15,7 +15,7 @@ body{font-family:Cairo,Tahoma,sans-serif;background:var(--bg);color:var(--ink);f
 header{background:linear-gradient(120deg,#26339b,#4457e0);color:#fff;padding:16px 28px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 header img{height:46px;border-radius:8px;background:#fff}header h1{font-size:21px}header .sp{flex:1}
 nav{background:#fff;border-bottom:1px solid var(--line);padding:0 20px;display:flex;flex-wrap:wrap;position:sticky;top:0;z-index:5}
-nav button{border:0;background:none;font:700 14px Cairo,Tahoma;color:var(--mute);padding:13px 16px;border-bottom:3px solid transparent;cursor:pointer}
+nav button{border:0;background:none;font:700 12.5px Cairo,Tahoma;color:var(--mute);padding:13px 16px;border-bottom:3px solid transparent;cursor:pointer}
 nav button.on{color:var(--brand);border-color:var(--brand)}
 main{max-width:1240px;margin:auto;padding:20px}
 .grid{display:grid;gap:14px;margin-bottom:14px}.g4{grid-template-columns:repeat(4,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:repeat(2,1fr)}
@@ -71,7 +71,7 @@ svg{width:100%;height:auto;display:block}svg text{font-family:Cairo,Tahoma}
 .layout{display:flex;align-items:flex-start}.layout main{flex:1;min-width:0}
 aside{width:240px;flex:none;background:#fff;border-left:1px solid var(--line);padding:12px;position:sticky;top:0;height:100vh;overflow-y:auto}
 aside h4{font-size:11.5px;color:#98a2b3;margin:14px 10px 4px}
-.nv{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;font:700 14px Cairo,Tahoma;color:#475067;padding:10px 12px;border-radius:12px;cursor:pointer;text-align:right}
+.nv{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;font:700 12.5px Cairo,Tahoma;color:#475067;padding:10px 12px;border-radius:12px;cursor:pointer;text-align:right}
 .nv svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nv:hover{background:#eef1fb}.nv.on{background:linear-gradient(120deg,#26339b,#4457e0);color:#fff;box-shadow:0 6px 16px #3446c840}
 #burger{display:none;border:0;background:#ffffff26;color:#fff;font-size:22px;width:44px;height:44px;border-radius:12px;cursor:pointer}
@@ -131,7 +131,7 @@ button.btn:disabled{opacity:.45;cursor:not-allowed}
 .setw{display:grid;grid-template-columns:240px 1fr;gap:16px;align-items:start}
 .setnav{background:#fff;border:1px solid var(--line);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:3px;position:sticky;top:12px;box-shadow:0 6px 22px #1f2a6b0f}
 .setnav h5{font-size:11.5px;color:#98a2b3;margin:10px 10px 3px}.setnav h5:first-child{margin-top:4px}
-.setnav button{border:0;background:none;font:700 14px Cairo,Tahoma;color:#475067;padding:10px 12px;border-radius:12px;cursor:pointer;text-align:right}
+.setnav button{border:0;background:none;font:700 12.5px Cairo,Tahoma;color:#475067;padding:10px 12px;border-radius:12px;cursor:pointer;text-align:right}
 .setnav button:hover{background:#eef1fb}.setnav button.on{background:linear-gradient(120deg,#26339b,#4457e0);color:#fff;box-shadow:0 6px 16px #3446c840}
 .sethead{margin-bottom:12px}.sethead h2{font-size:19px;margin-bottom:2px}
 .setc .card{margin-bottom:14px}
@@ -253,3 +253,11 @@ html:not(.authed) body>header,html:not(.authed) body>.layout,html:not(.authed) b
  .sheet.flow td,.sheet.flow th{overflow-wrap:anywhere;white-space:normal}
  .sheet.flow .chart{break-inside:avoid}
 }
+
+/* أزرار أيقونات مدمجة (تعديل/حذف) */
+.btn.ic{padding:4px 9px;font-size:15px;line-height:1.2}
+/* جداول الحركات: سطر واحد لكل حركة + خطوط متناوبة */
+.mov{white-space:nowrap}
+.mov tbody tr:not(.total):nth-child(even) td{background:#f8f9fd}
+/* الرسم البياني داخل بطاقة نصف عرض لا يفيض على البطاقة المجاورة (جدول البنود) */
+.sheet .g2 .chart{width:100%}
