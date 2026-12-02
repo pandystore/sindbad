@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>داشبورد الملاهي</title>
+<!--
+  بنية المشروع:
+  css/style.css   : كل التنسيقات والخطوط
+  fonts/          : ملفات خطوط Cairo
+  icons/          : الشعار الافتراضي (ضع لوجوك هنا)
+  js/config.js    : 🔴 الصق هنا إعدادات firebaseConfig
+  js/xlsx.js      : مكتبة قراءة Excel
+  js/echarts.min.js : مكتبة الرسوم البيانية
+  js/icons.js     : أيقونات القوائم
+  js/app.js       : التطبيق الرئيسي
+  js/auth.js      : تسجيل الدخول والصلاحيات والمزامنة
+-->
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header><button id="burger" data-act="menu" aria-label="القائمة">☰</button><img id="logo" hidden alt=""><div><h1 id="company"></h1></div><div class="sp"></div>
+<div id="pbox"><label>الفترة<select id="month"><option value="cur">الشهر الحالي</option><option value="prev">الشهر السابق</option><option value="custom">فترة مخصصة</option></select></label><span id="pdates"><label>من<input type="date" id="pfrom"></label><label>إلى<input type="date" id="pto"></label></span></div><div id="userbox" class="noprint"></div></header>
+<div class="layout"><aside id="nav"></aside><main id="main"></main></div><div id="shade" data-act="menu"></div><div id="bottom"></div><div id="auth"></div>
+<script src="js/config.js"></script>
+<script src="js/xlsx.js"></script>
+<script src="js/echarts.min.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/app.js"></script>
+<script src="js/auth.js"></script>
+</body>
+</html>
