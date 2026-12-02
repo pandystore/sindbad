@@ -1,7 +1,8 @@
-// الصق هنا بيانات مشروعك من: Firebase Console ← Project settings ← Your apps ← Web app
 window.FIREBASE_CONFIG = {
-  apiKey: "PUT_API_KEY",
-  authDomain: "PUT_PROJECT_ID.firebaseapp.com",
-  projectId: "PUT_PROJECT_ID",
-  appId: "PUT_APP_ID"
+apiKey: "AIzaSyB6phsL2iDi-GoZkaMUQKx-MQmMC37SwCU",
+  authDomain: "sindbad-27047.firebaseapp.com",
+  projectId: "sindbad-27047",
+  storageBucket: "sindbad-27047.firebasestorage.app",
+  messagingSenderId: "338814155340",
+  appId: "1:338814155340:web:265441a6e4f50f4d3592e9"
 };
