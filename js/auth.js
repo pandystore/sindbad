@@ -40,7 +40,7 @@ const authDefault=()=>({v:1,bootstrapped:false,users:[],partners:[],fails:0,lock
 function loadAuth(){try{const o=JSON.parse(localStorage.getItem(AKEY)||'null');if(o&&Array.isArray(o.users)&&o.users.length)return Object.assign(authDefault(),o)}catch(e){}
  const d=authDefault();d.users=[{id:'u0',name:'المدير العام',username:'admin',salt:'fp-setup',hash:hashPw('admin','fp-setup'),role:'admin',tabs:null,active:true}];return d}
 let AUTH=loadAuth();
-const fileCfg=()=>{try{return typeof FIREBASE_CONFIG!=='undefined'&&FIREBASE_CONFIG&&FIREBASE_CONFIG.apiKey?JSON.stringify(FIREBASE_CONFIG):''}catch(e){return ''}};
+const fileCfg=()=>{try{const c=(typeof firebaseConfig!=='undefined'&&firebaseConfig)||(typeof FIREBASE_CONFIG!=='undefined'&&FIREBASE_CONFIG);return c&&c.apiKey?JSON.stringify(c):''}catch(e){return ''}};
 if(fileCfg())AUTH.fb=fileCfg();
 function saveAuth(){try{localStorage.setItem(AKEY,JSON.stringify(AUTH))}catch(e){}}
 
@@ -327,7 +327,7 @@ function syncPanel(){
   <label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" name="auto" ${AUTH.auto?'checked':''} style="width:auto;min-height:auto"> مزامنة تلقائية بعد كل تعديل</label>
   <button class="btn pri">اتصال وحفظ الإعدادات</button></form>
   <div class="row"><button class="btn pri" data-au="push">رفع البيانات إلى السحابة الآن</button><button class="btn" data-au="pull">جلب البيانات من السحابة</button>${AUTH.fb?'<button class="btn del" data-au="fbclear">فصل الاتصال</button>':''}</div>
-  <p class="note">المزامنة تشمل كل الحركات والإعدادات والشركاء والمستخدمين والصور. البرنامج يعمل بالكامل بدون إنترنت (البيانات محفوظة محلياً) وتتم المزامنة تلقائياً عند عودة الاتصال.</p>`)+
+  <p class="note">المزامنة تشمل كل الحركات والإعدادات والشركاء والمستخدمين والصور. البرنامج يعمل بالكامل بدون إنترنت (البيانات محفوظة محلياً) وتتم المزامنة تلقائياً عند عودة الاتصال.<br>⚠ إذا ظهرت البيانات على جهاز واحد فقط: تأكد من تفعيل <b>Anonymous</b> في Firebase ونشر <b>firestore.rules</b>، ثم من الجهاز الذي به البيانات اضغط «رفع البيانات إلى السحابة الآن» وتأكد من ظهور رسالة النجاح، وبعدها افتح الرابط من أي جهاز آخر.</p>`)+
  card('النشر على الإنترنت (GitHub)',`<p class="note">١. أنشئ مستودعاً (Repository) على GitHub وارفع هذا الملف باسم <b>index.html</b>.<br>
   ٢. من Settings ← Pages فعّل النشر من فرع <b>main</b> — سيصبح الموقع أون لاين على رابط GitHub Pages.<br>
   ٣. أنشئ مشروعاً على <b>Firebase</b> ← فعّل <b>Firestore</b> و<b>Authentication (Anonymous)</b> ← انسخ إعدادات التطبيق وضعها في الأعلى.<br>
@@ -337,7 +337,7 @@ function syncPanel(){
 /* ==================================================
    Firebase — مزامنة سحابية
    ================================================== */
-const FB={db:null,ok:false,err:''};
+const FB={db:null,ok:false,err:'',booted:false};
 function fbLoad(){
  return new Promise((res,rej)=>{
   if(window.firebase&&firebase.firestore)return res();
@@ -348,7 +348,7 @@ function fbLoad(){
 async function fbInit(){
  await fbLoad();
  if(!firebase.apps.length)firebase.initializeApp(JSON.parse(AUTH.fb));
- if(!FB.db){try{await firebase.auth().signInAnonymously()}catch(e){}FB.db=firebase.firestore()}
+ if(!FB.db){try{await firebase.auth().signInAnonymously()}catch(e){FB.err='تعذّر تسجيل الدخول المجهول إلى Firebase — فعّل Anonymous من Firebase Console ← Authentication ← Sign-in method ثم أعد المحاولة.';throw new Error(FB.err)}FB.db=firebase.firestore()}
  FB.ok=true;FB.err='';return FB.db}
 async function fbPush(silent){
  if(!AUTH.fb)return;if(!navigator.onLine){guardOnline();if(!silent)alert('لا يوجد اتصال بالإنترنت — البرنامج يعمل أون لاين فقط.');return}
@@ -363,7 +363,7 @@ async function fbPush(silent){
   for(let i=0;i<keys.length;i+=20){const b2=db.batch();keys.slice(i,i+20).forEach(k=>b2.set(db.collection('funpark_blobs').doc('img_'+k),{v:imgs[k],ts}));await b2.commit()}
   const old=(AUTH.blobKeys||[]).filter(k=>!(k in imgs));
   for(let i=0;i<old.length;i+=20){const b3=db.batch();old.slice(i,i+20).forEach(k=>b3.delete(db.collection('funpark_blobs').doc('img_'+k)));await b3.commit()}
-  AUTH.blobKeys=keys;AUTH.lastSync=ts;AUTH.lastPushTs=ts;FBNO=true;saveAuth();FBNO=false;
+  AUTH.blobKeys=keys;AUTH.lastSync=ts;AUTH.lastPushTs=ts;FB.booted=true;FBNO=true;saveAuth();FBNO=false;
   if(!silent){alert('تم رفع البيانات إلى السحابة ✔');render()}
  }catch(e){FB.ok=false;FB.err='فشلت المزامنة: '+e.message;if(!silent)alert(FB.err)}}
 async function fbPull(silent){
@@ -381,13 +381,13 @@ async function fbPull(silent){
   S=upgrade(data);rc={};RT.last=Math.max(RT.last,d.ts||0);
   const udoc=(await db.collection('funpark').doc('users').get()).data();
   if(udoc&&Array.isArray(udoc.users)&&udoc.users.length){AUTH.users=udoc.users;AUTH.partners=udoc.partners||[];RT.ulast=Math.max(RT.ulast,udoc.ts||0)}
-  AUTH.lastSync=Date.now();FBNO=true;saveAuth();FBNO=false;_save();
+  AUTH.lastSync=Date.now();FB.booted=true;FBNO=true;saveAuth();FBNO=false;_save();
   if(!silent){alert('تم جلب البيانات من السحابة ✔');render()}
   return true
  }catch(e){FB.ok=false;FB.err='فشل الجلب: '+e.message;if(!silent)alert(FB.err);return false}}
 let fbTimer=null,FBNO=false;
-function fbSchedule(){if(!AUTH.auto||!AUTH.fb)return;clearTimeout(fbTimer);fbTimer=setTimeout(()=>{if(navigator.onLine)fbPush(true);else guardOnline()},600)}
-function fbPushNow(){if(!AUTH.fb)return;clearTimeout(fbTimer);if(navigator.onLine)fbPush(true);else guardOnline()}
+function fbSchedule(){if(!AUTH.auto||!AUTH.fb||!FB.booted)return;clearTimeout(fbTimer);fbTimer=setTimeout(()=>{if(navigator.onLine)fbPush(true);else guardOnline()},600)}
+function fbPushNow(){if(!AUTH.fb||!FB.booted)return;clearTimeout(fbTimer);if(navigator.onLine)fbPush(true);else guardOnline()}
 /* ---------- المزامنة اللحظية: أي تعديل من المدير يظهر فوراً لدى الشركاء ---------- */
 const RT={subs:[],last:0,ulast:0};
 async function rtStart(){
@@ -410,15 +410,31 @@ async function rtStart(){
   FB.ok=true;FB.err='';
  }catch(e){}}
 function rtStop(){RT.subs.forEach(s=>{try{s()}catch(e){}});RT.subs=[]}
+function syncBadge(){const el=document.getElementById('syncb');if(!el)return;
+ if(!AUTH.fb){el.style.display='none';return}
+ el.style.display='inline';
+ el.textContent=FB.ok?'☁️':(FB.err?'⚠️':'⏳');
+ el.title=FB.ok?'متصل بالسحابة — آخر مزامنة: '+(AUTH.lastSync?new Date(AUTH.lastSync).toLocaleString('ar-EG'):''):(FB.err||'جارٍ الاتصال بالسحابة…')}
 function guardOnline(){
  const el=document.getElementById('offbar');
  const bad=!!AUTH.fb&&!navigator.onLine;
  if(el)el.style.display=bad?'flex':'none';
+ syncBadge();
  return !bad}
 async function cloudBoot(){
  guardOnline();
- if(!AUTH.fb||!navigator.onLine)return;
- try{const had=await fbPullSil();if(!had)await fbPush(true);guardOnline();rtStart()}catch(e){}}
+ if(!AUTH.fb||!navigator.onLine||FB.booted)return;
+ try{
+  const db=await fbInit();
+  const snap=await db.collection('funpark').doc('state').get();
+  const d=snap.exists?(snap.data()||{}):null;
+  const localHas=((S.entries||[]).length+(S.gameDaily||[]).length)>0;
+  const cloudHas=!!(d&&d.data&&(((d.data.entries||[]).length+(d.data.gameDaily||[]).length)>0));
+  /* السحابة أحدث من آخر رفع لنا → اجلب. غير ذلك (أول مرة / المحلي أحدث / السحابة فارغة) → ارفع المحلي */
+  if(!d||(d.ts||0)<=(AUTH.lastPushTs||0)||(localHas&&!cloudHas))await fbPush(true);
+  else await fbPull(true);
+  guardOnline();rtStart();
+ }catch(e){if(!FB.err)FB.err='فشلت المزامنة: '+e.message}}
 const fbPullSil=()=>fbPull(true);
 addEventListener('online',()=>{guardOnline();if(AUTH.fb){rtStart();fbPullSil()}});
 addEventListener('offline',()=>guardOnline());
@@ -435,6 +451,7 @@ window.fpResetPartners=function(){AUTH.partners=[];saveAuth()};
 const _render=render,_save=save,_navDraw=navDraw;
 const _sa=saveAuth;saveAuth=function(){_sa();if(!FBNO)fbSchedule()};
 render=function(){
+ syncBadge();
  if(AU.mode==='partner'){renderPartner();return}
  const u=AU.user;
  if(u&&u.role!=='admin'&&Array.isArray(u.tabs)&&u.tabs.length&&!u.tabs.includes(tab))tab=u.tabs.includes('dash')?'dash':u.tabs[0];
@@ -550,7 +567,16 @@ addEventListener('hashchange',handleHash);
 /* ==================================================
    الإقلاع
    ================================================== */
-function boot(){
+async function boot(){
+ let shown=false;
+ /* جلب بيانات السحابة أولاً حتى تظهر الحسابات والبيانات الحقيقية على أي جهاز */
+ if(AUTH.fb&&navigator.onLine){
+  const a=document.getElementById('auth');
+  if(a)a.innerHTML='<div style="min-height:100vh;display:grid;place-items:center;background:var(--bg)"><div class="auCard" style="text-align:center"><h2 class="auH">⏳ جارٍ الاتصال بالسحابة…</h2><p class="auSub">يتم جلب البيانات والحسابات — لحظات</p></div></div>';
+  const bp=cloudBoot();
+  await Promise.race([bp,new Promise(r=>setTimeout(r,15000))]);
+  bp.then(()=>{if(shown){try{if(AU.mode==='lock')authUI();else render()}catch(e){}}});
+ }
  const s=sessGet();
  if(s&&s.kind==='admin'){
   const u=AUTH.users.find(x=>x.id===s.id&&x.active);
@@ -560,8 +586,8 @@ function boot(){
   if(c&&c.pinHash&&s.i<S.names.length){AU.mode='partner';AU.i=s.i;authHide()}
  }
  if(AU.mode==='lock')authUI();else render();
- handleHash();guardOnline();
- if(AU.mode!=='lock')cloudBoot()}
+ shown=true;
+ handleHash();guardOnline()}
 document.body.insertAdjacentHTML('beforeend','<div id="offbar"><div class="auCard" style="text-align:center"><h2 class="auH">⚠ لا يوجد اتصال بالإنترنت</h2><p class="auSub">هذا البرنامج يعمل أون لاين فقط. اتصل بالإنترنت ثم اضغط «إعادة المحاولة».</p><button class="btn pri" data-au="offretry">إعادة المحاولة</button></div></div>');
 boot();
 document.fonts&&document.fonts.ready&&document.fonts.ready.then(()=>{try{render()}catch(e){}});
