@@ -235,3 +235,21 @@ html:not(.authed) body>header,html:not(.authed) body>.layout,html:not(.authed) b
 #bottom{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 #bottom::-webkit-scrollbar{display:none}
 #bottom .nv{flex:1 0 auto;min-width:74px}
+
+/* تفاصيل بند المصروفات */
+.catlink{border:0;background:none;font:800 13px Cairo,Tahoma;color:#26339b;cursor:pointer;text-decoration:underline;text-underline-offset:3px;padding:0}
+.catlink:hover{color:#4457e0}
+.mover{position:fixed;inset:0;z-index:120;background:#17203380;display:flex;align-items:flex-start;justify-content:center;padding:24px 14px;overflow:auto}
+.mocard{background:#fff;border-radius:18px;max-width:900px;width:100%;padding:18px;box-shadow:0 24px 60px #0b103055;max-height:calc(100vh - 48px);overflow:auto}
+.moh{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;flex-wrap:wrap}
+.moh b{font-size:16px}
+@media print{.mover{display:none!important}}
+
+/* تقارير الحركة: منع الفراغات والقص في PDF */
+@media print{
+ .sheet.flow .grid,.sheet.flow .card{break-inside:auto}
+ .sheet.flow .scroll{overflow:visible}
+ .sheet.flow table{white-space:normal}
+ .sheet.flow td,.sheet.flow th{overflow-wrap:anywhere;white-space:normal}
+ .sheet.flow .chart{break-inside:avoid}
+}

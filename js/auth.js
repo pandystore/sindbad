@@ -130,7 +130,7 @@ function doPartnerLogin(f){
 /* ==================================================
    صلاحيات الشركاء
    ================================================== */
-const PVT={dash:'الداشبورد',games:'تحليل الألعاب والمجموعات',days:'الأيام والمواسم',cmp:'مقارنة الشهور',partners:'حسابي',cash:'الخزينة',sales:'المبيعات',expenses:'المصروفات'};
+const PVT={dash:'الداشبورد',games:'تحليل مبيعات المجموعات',days:'الأيام والمواسم',cmp:'مقارنة الشهور',partners:'حسابي',cash:'الخزينة',sales:'المبيعات',expenses:'المصروفات'};
 const PVS={
  dash:{kpis:'إجماليات (مبيعات / مصروفات / مرتبات / صافي)',mine:'صافي أرباحي',shares:'أرباح كل الشركاء',flow:'خريطة تدفق الأموال',src:'مصدر المبيعات ومن المبيعات إلى الصافي',trend:'اتجاه المبيعات والصافي وأرباح الشركاء',cats:'المصروفات حسب البند',dist:'جدول توزيع الأرباح',groups:'ملخص المجموعات'},
  games:{kpi:'مؤشرات المبيعات',gal:'الأصناف بالصور',rank:'ترتيب الأصناف',tree:'حصة كل صنف',ret:'المبيعات والمرتجعات',pareto:'تحليل 80/20',heat:'الأداء الشهري لكل صنف',trend:'متابعة صنف عبر الشهور',table:'الجدول التفصيلي'},
@@ -172,7 +172,7 @@ function PVdash(sec,ms){
  if(sec.flow)h+=`<div class="grid">${card('خريطة تدفق الأموال — '+mname(m),sankey(c))}</div>`;
  if(sec.src)h+=`<div class="grid g3 gd">${card('مصدر المبيعات — '+mname(m),donut(Object.keys(G).map(g=>[G[g],c.v[g].sale,g]),c.sales,'إجمالي المبيعات'))}<div class="card span2"><h3>من المبيعات إلى صافي الربح — ${mname(m)}</h3>${waterfall(c)}</div></div>`;
  if(sec.trend)h+=`<div class="grid g2">${card('اتجاه المبيعات والمصروفات والصافي',columns(ms,flowSeries,netLine))}${card('أرباح الشركاء شهرياً',columns(ms,partnerSeries()))}</div>`;
- if(sec.cats)h+=`<div class="grid g2">${card('المصروفات حسب البند',catDonut(cs.flatMap(x=>x.list)))}${card('تفاصيل البنود',catTable(cs.flatMap(x=>x.list)))}</div>`;
+ if(sec.cats)h+=`<div class="grid g2">${card('المصروفات حسب البند',catDonut(cs.flatMap(x=>x.list)))}${card('تفاصيل البنود',catTable(cs.flatMap(x=>x.list),false))}</div>`;
  if(sec.dist)h+=`<div class="grid">${card('توزيع الأرباح على الشركاء — '+mname(m),distTable(c))}</div>`;
  if(sec.groups)h+=`<div class="grid">${card('ملخص المجموعات — '+mname(m),groupTable(c,Object.keys(G)))}</div>`;
  return h}
@@ -234,7 +234,7 @@ function PVsales(sec,ms){
 function PVexpenses(sec,ms){
  const a=expRows().filter(e=>ms.includes(e.date.slice(0,7))),tot=f=>r2(a.filter(f).reduce((s,e)=>s+e.amount,0));let h='';
  if(sec.kpi)h+=`<div class="grid g3">${gHero('إجمالي المصروفات',money(tot(()=>true)),a.length+' حركة','exp')}${gHero('المرتبات',money(tot(e=>e.type==='sal')),pLab(ms),'food')}${gHero('مصاريف التشغيل',money(tot(e=>e.type==='op')),pLab(ms),'brand')}</div>`;
- if(sec.cats)h+=`<div class="grid g2">${card('حسب البند',catDonut(a))}${card('البنود لكل مجموعة',catTable(a))}</div>`;
+ if(sec.cats)h+=`<div class="grid g2">${card('حسب البند',catDonut(a))}${card('البنود لكل مجموعة',catTable(a,false))}</div>`;
  if(sec.table)h+=card('حركات المصروفات',table(['التاريخ','البند','القيمة','مصدر الصرف','الشرح'],a.map(e=>[`<span class="num">${e.date}</span>`,esc(e.cat),e.amount,esc(srcName(e)),esc([e.item,e.note].filter(Boolean).join(' — '))]),['','الإجمالي',tot(()=>true),'','']),'long');
  return h}
 const PV={dash:PVdash,games:PVgames,days:PVdays,cmp:PVcmp,partners:PVpartners,cash:PVcash,sales:PVsales,expenses:PVexpenses};
@@ -428,6 +428,9 @@ addEventListener('offline',()=>guardOnline());
    ================================================== */
 /* تصدير اللوحات لاستخدامها من شاشة الإعدادات الأصلية */
 window.usersPanel=usersPanel;window.pAccessPanel=pAccessPanel;window.syncPanel=syncPanel;
+window.fpPartnerRemoved=function(i){if(!Array.isArray(AUTH.partners))return;AUTH.partners.splice(i,1);AUTH.partners.forEach((p,j)=>p.i=j);saveAuth()};
+window.fpResetAll=async function(){const fb=fileCfg();AUTH=authDefault();AUTH.fb=fb;saveAuth();if(fb&&navigator.onLine){try{await fbPush(true)}catch(e){}}};
+window.fpResetPartners=function(){AUTH.partners=[];saveAuth()};
 
 const _render=render,_save=save,_navDraw=navDraw;
 const _sa=saveAuth;saveAuth=function(){_sa();if(!FBNO)fbSchedule()};
