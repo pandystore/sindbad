@@ -1,0 +1,48 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ---------- دوال مساعدة ----------
+    function signed()  { return request.auth != null; }
+    // قبل أول ترقية للمدير يكون النظام "غير مقفل" (وضع التوافق مع النسخة القديمة)
+    function locked()  { return exists(/databases/$(database)/documents/funpark_public/lock)
+                           && get(/databases/$(database)/documents/funpark_public/lock).data.locked == true; }
+    function prof()    { return get(/databases/$(database)/documents/funpark_profiles/$(request.auth.uid)).data; }
+    function hasProf() { return signed() && exists(/databases/$(database)/documents/funpark_profiles/$(request.auth.uid)); }
+    function active()  { return hasProf() && prof().active == true; }
+    function isAdmin() { return active() && prof().role == 'admin'; }
+    function isStaff() { return active() && (prof().role == 'admin' || prof().role == 'user'); }
+    function isAny()   { return active(); }
+
+    // ---------- بيانات البرنامج ----------
+    // state / meta : المدير والموظف يقرآن ويكتبان، والشريك يقرأ فقط
+    match /funpark/{doc} {
+      allow read:  if signed() && (!locked() || isAny());
+      allow write: if signed() && (!locked() || (doc == 'users' ? isAdmin() : isStaff()));
+    }
+    // الصور واللوجو
+    match /funpark_blobs/{doc} {
+      allow read:  if signed() && (!locked() || isAny());
+      allow write: if signed() && (!locked() || isStaff());
+    }
+
+    // ---------- بيانات شاشة الدخول العامة (login / ver / lock) ----------
+    // تُقرأ قبل تسجيل الدخول (اسم الشركة وأسماء الشركاء ورقم نسخة الحساب فقط — بلا أي أسرار)
+    match /funpark_public/{doc} {
+      allow read: if true;
+      // قبل القفل: أي جلسة (لإتمام الترقية الأولى)، بعده: المدير فقط
+      allow write: if signed() && (!locked() || isAdmin());
+    }
+
+    // ---------- ملفات تعريف الحسابات ----------
+    match /funpark_profiles/{uid} {
+      allow read: if signed() && (request.auth.uid == uid || isAdmin());
+      allow create, update: if signed() && (!locked() || isAdmin());
+      allow delete: if signed() && (!locked() || isAdmin());
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
