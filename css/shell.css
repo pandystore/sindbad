@@ -1,0 +1,58 @@
+/* =====================================================
+   shell.css — الإطار الخارجي فقط (الهيدر / القائمة الجانبية / الشريط السفلي)
+   لا يلمس الرسوم ولا الجداول ولا الشاشات. يُحمَّل بعد style.css.
+   ===================================================== */
+:root{--bar:#26339b;--bar2:#4457e0;--shell-shadow:0 1px 2px rgba(19,26,43,.06),0 6px 20px rgba(19,26,43,.05);--safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)}
+html{-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+body{background:var(--bg);overscroll-behavior-y:none}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+
+/* الهيدر */
+header{background:linear-gradient(120deg,var(--bar),var(--bar2));padding:calc(12px + var(--safe-t)) 24px 12px;box-shadow:0 2px 14px #26339b33}
+header h1{font-weight:800;letter-spacing:.2px}
+header img{padding:3px;box-shadow:0 2px 8px #0b103030}
+
+/* القائمة الجانبية */
+aside{background:#fff;border-left:1px solid var(--line);box-shadow:var(--shell-shadow);top:0;height:100vh;scrollbar-width:thin;scrollbar-color:#cbd2e1 transparent;padding:10px 12px 24px}
+aside .gh{letter-spacing:.3px;transition:background .15s,color .15s}
+aside .gh i{color:#98a2b3}
+.nv{transition:background .15s,color .15s,transform .1s}
+.nv:active{transform:scale(.98)}
+.nv.on{box-shadow:0 6px 16px #3446c838}
+aside .gb{padding-right:4px;border-right:2px solid #eef1fb;margin-right:10px}
+.auside{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:8px;margin-bottom:6px}
+
+/* المحتوى */
+main{padding:18px 22px 40px}
+.card{box-shadow:var(--shell-shadow)}
+
+/* الجوال */
+@media screen and (max-width:1100px){
+ aside{top:0;height:auto;padding-top:calc(14px + var(--safe-t));box-shadow:-10px 0 40px #0b103033}
+}
+@media screen and (max-width:700px){
+ header{padding:calc(8px + var(--safe-t)) 12px 8px;flex-wrap:wrap;row-gap:8px}
+ header h1{font-size:14px;line-height:1.4}
+ header>div:not(.sp):not(#pbox):not(#userbox){flex:1 1 0;min-width:0}
+ #pbox{order:9;flex:1 1 100%!important;display:flex;gap:8px;flex-wrap:wrap}
+ #pbox label{flex:1 1 120px;flex-direction:row;align-items:center;gap:6px;color:#fff}
+ #pbox select,#pbox input{flex:1;min-width:0}
+ #pdates{display:contents}
+ #userbox{flex:none!important}
+ #bottom{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--bar);padding:6px 6px calc(6px + var(--safe-b));gap:2px;box-shadow:0 -4px 18px #0b103040;overflow-x:auto;scrollbar-width:none}
+ #bottom::-webkit-scrollbar{display:none}
+ #bottom .nv{flex:1 0 62px;flex-direction:column;gap:3px;padding:7px 4px;font-size:10.5px;color:#ffffffb8;background:none;border-radius:12px;min-width:0;justify-content:center}
+ #bottom .nv span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+ #bottom .nv.on{background:#ffffff26;color:#fff;box-shadow:none}
+ main{padding:10px 10px calc(86px + var(--safe-b))}
+}
+
+/* التطبيق المثبّت */
+@media (display-mode:standalone){body{user-select:none;-webkit-user-select:none}input,textarea,select,.sheet,table{user-select:text;-webkit-user-select:text}}
+
+/* زر التثبيت */
+#pwaInstall{display:none;align-items:center;gap:6px;border:0;border-radius:10px;background:#ffffff26;color:#fff;font:700 12.5px Cairo,Tahoma;padding:8px 12px;cursor:pointer}
+#pwaInstall.show{display:inline-flex}
+@media print{header,aside,#bottom,#pwaInstall{display:none!important}}
+
+#logo{cursor:pointer}
